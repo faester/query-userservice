@@ -57,3 +57,8 @@ Block mails
 ```
  .\Query-UserService.ps1 -queryExpression "created() < 2016/06/01 && MailIsBlocked != 1 && usernameDomain() != ""example.com"""|.\Get-User.ps1 -userserviceEndpoint "https://userservicetest.jppol.dk"|.\Update-User.ps1 -properties @{"MailIsBlocked" = 1} -userserviceEndpoint "https://userservicetest.jppol.dk/"
 ```
+
+Extract Useridentifier, Creation time, Activation time, Username and Branding
+```
+.\Query-UserService.ps1 -queryExpression "created() > 2024/11/01 && Branding == ""MLI.ebpwd"" " -userserviceEndpoint $userserviceEndpoint |.\Get-User.ps1 -userserviceEndpoint $userserviceEndpoint |foreach { $Activated = $_.Properties.Activated; if ($Activated -NE $Null) { $Activated = $Activated.ToString("O") };  [pscustomobject]@{ "Identifier" = $_.Identifier; "Created" = $_.Created.ToString("O"); Activated = $Activated; "Branding" = $_.Properties.Branding} } |convertto-csv |out-file C:\temp\x.csv
+```

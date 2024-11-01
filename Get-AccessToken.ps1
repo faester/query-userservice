@@ -16,9 +16,12 @@ function Get-AccessToken {
 	$ClientSecret =  $credentials.clientSecret
 	$pair = "$($ClientID):$($ClientSecret)"
 	$encodedCreds = [System.Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes($pair))
+        $authServer = New-Object -TypeName "System.Uri" -Argumentlist $credentials.authEndpoint
+	$authEndpoint = New-Object -Typename "System.Uri" -Argumentlist $authServer , "/connect/token"
+
 
 	try {
-		$response = Invoke-Webrequest -Uri ($credentials.authEndpoint + "/connect/token") -Method POST -Body "grant_type=client_credentials&scope=userservice" -Headers @{ "Authorization" = "Basic " + $encodedCreds }
+		$response = Invoke-Webrequest -Uri  $authEndpoint -Method POST -Body "grant_type=client_credentials&scope=userservice" -Headers @{ "Authorization" = "Basic " + $encodedCreds }
 	}
 	catch {
 		Write-Host "There was an error getting an access token @ " $credentials.authEndpoint
